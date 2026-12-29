@@ -234,11 +234,12 @@ const pagerGap = await page.evaluate(() => {
 })
 await check('lesson pager is separated from the article card', pagerGap.gap >= 12 && pagerGap.cards === 2 && pagerGap.equalHeights && pagerGap.overflow <= 0, JSON.stringify(pagerGap))
 
-await page.goto(`${base}/dzial/III`, { waitUntil: 'networkidle' })
+// Ukośnik na końcu odtwarza adres po przekierowaniu z GitHub Pages (/dzial/III → /dzial/III/).
+await page.goto(`${base}/dzial/III/`, { waitUntil: 'networkidle' })
 await page.waitForSelector('.section-hero')
 await page.waitForTimeout(700)
 await page.locator('.pager-card--next').click()
-await page.waitForFunction(() => location.pathname.endsWith('/dzial/IV'))
+await page.waitForFunction(() => /\/dzial\/IV\/?$/.test(location.pathname))
 await page.waitForTimeout(80)
 const forwardSection = await page.evaluate(() => {
   const el = document.querySelector('.route-stage')
@@ -247,7 +248,7 @@ const forwardSection = await page.evaluate(() => {
 await check('next section slides forward', forwardSection.cls.includes('route-stage--forward') && forwardSection.anims.includes('page-enter-forward'), JSON.stringify(forwardSection))
 await page.waitForTimeout(700)
 await page.locator('.pager-card:not(.pager-card--next)').click()
-await page.waitForFunction(() => location.pathname.endsWith('/dzial/III'))
+await page.waitForFunction(() => /\/dzial\/III\/?$/.test(location.pathname))
 await page.waitForTimeout(80)
 const backSection = await page.evaluate(() => {
   const el = document.querySelector('.route-stage')

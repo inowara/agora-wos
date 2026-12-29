@@ -82,7 +82,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const done = allLessons.filter((lesson) => completedSet.has(lesson.id)).length
   const percent = totalLessons ? Math.round((done / totalLessons) * 100) : 0
   const known = flashcards.filter((card) => state.cardStatus[card.id] === 'known').length
-  const sectionMatch = location.pathname.match(/^\/dzial\/([IVX]+)$/)
+  // GitHub Pages przekierowuje /dzial/III na /dzial/III/ (katalog z index.html), więc ukośnik na końcu jest opcjonalny.
+  const sectionMatch = location.pathname.match(/^\/dzial\/([IVX]+)\/?$/)
   const sectionIndex = sectionMatch ? sections.findIndex((section) => section.id === sectionMatch[1]) : -1
   const previousSectionIndex = useRef<number | null>(null)
   const direction =
