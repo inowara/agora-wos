@@ -1,0 +1,65 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { ProgressProvider } from './context/ProgressContext'
+import { AppShell } from './components/AppShell'
+import { DashboardPage } from './pages/DashboardPage'
+import { SectionsPage } from './pages/SectionsPage'
+import { SectionPage } from './pages/SectionPage'
+import { LessonPage } from './pages/LessonPage'
+import { FlashcardsPage } from './pages/FlashcardsPage'
+import { ExamPage } from './pages/ExamPage'
+
+// Router musi znać prefiks, pod którym strona jest hostowana (np. /agora-wos/ na GitHub Pages).
+const basename = import.meta.env.BASE_URL.replace(/\/+$/, '') || '/'
+
+export default function App() {
+  return (
+    <BrowserRouter basename={basename}>
+      <ProgressProvider>
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <AppShell>
+                <DashboardPage />
+              </AppShell>
+            }
+          />
+          <Route
+            path="/dzialy"
+            element={
+              <AppShell>
+                <SectionsPage />
+              </AppShell>
+            }
+          />
+          <Route
+            path="/dzial/:sectionId"
+            element={
+              <AppShell>
+                <SectionPage />
+              </AppShell>
+            }
+          />
+          <Route path="/lekcja/:lessonId" element={<LessonPage />} />
+          <Route
+            path="/fiszki"
+            element={
+              <AppShell>
+                <FlashcardsPage />
+              </AppShell>
+            }
+          />
+          <Route
+            path="/egzamin"
+            element={
+              <AppShell>
+                <ExamPage />
+              </AppShell>
+            }
+          />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </ProgressProvider>
+    </BrowserRouter>
+  )
+}

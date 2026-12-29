@@ -1,0 +1,35 @@
+{
+  "name": "agora-wos",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "postbuild": "node scripts/pages-postbuild.mjs",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "check": "tsc --noEmit && vitest run",
+    "verify": "node scripts/verify.mjs",
+    "verify:extra": "node scripts/verify-extra.mjs",
+    "verify:motion": "node scripts/verify-motion.mjs",
+    "verify:ux": "node scripts/verify-ux.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/fraunces": "^6.0.2",
+    "@fontsource-variable/plus-jakarta-sans": "^6.0.1",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "playwright": "^1.66.1",
+    "typescript": "^5.9.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}
