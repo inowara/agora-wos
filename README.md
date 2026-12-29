@@ -64,7 +64,7 @@ Strona jest budowana z prefiksem `/agora-wos/` (bo działa jako projekt na GitHu
 Strona: <https://inowara.github.io/agora-wos/> · repozytorium: <https://github.com/inowara/agora-wos>
 
 - Publikacja jest automatyczna: każdy push do gałęzi `main` uruchamia workflow `.github/workflows/deploy.yml` (`npm ci` → `npm run check` → `npm run build` → `actions/deploy-pages`). Źródłem Pages jest **GitHub Actions**.
-- `postbuild` (`scripts/pages-postbuild.mjs`) kopiuje `dist/index.html` do `dist/404.html`, dzięki czemu bezpośrednie linki SPA (np. `/agora-wos/lekcja/III-3`) działają po odświeżeniu, oraz dodaje `dist/.nojekyll`.
+- `postbuild` (`scripts/pages-postbuild.mjs`) przygotowuje `dist/` pod hosting statyczny: dla 146 tras (3 strony, 15 działów, 128 lekcji) tworzy katalogi z kopią `index.html`, dzięki czemu bezpośrednie linki (np. `/agora-wos/lekcja/III-3`) i odświeżenie strony dostają kod 200; dodatkowo kopiuje `index.html` do `404.html` (nieznane adresy wracają na pulpit) i dodaje `.nojekyll`.
 - `base` w `vite.config.ts` (`/agora-wos/`) i `basename` routera w `src/App.tsx` (z `import.meta.env.BASE_URL`) muszą odpowiadać nazwie repozytorium. Po zmianie nazwy repozytorium zmień `base` (albo ustaw `VITE_BASE`) i wypchnij zmiany.
 
 ## Weryfikacja
