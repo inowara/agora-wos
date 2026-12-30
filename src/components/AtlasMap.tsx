@@ -3,7 +3,7 @@ import { geoConicConformal, geoEqualEarth, geoMercator, geoPath, type GeoProject
 import { feature } from 'topojson-client'
 import type { FeatureCollection, Geometry, MultiPoint, MultiPolygon, Polygon } from 'geojson'
 import type { GeometryCollection, Topology } from 'topojson-specification'
-import { Check, Info, MapPin } from 'lucide-react'
+import { Check, Info, MapPin, Minus, Plus } from 'lucide-react'
 import worldTopoUrl from 'world-atlas/countries-50m.json?url'
 import powiatyUrl from '../assets/atlas/powiaty-polska.json?url'
 import {
@@ -428,7 +428,11 @@ export function OrgMapView({ org }: { org: OrgMap }) {
 
         <details className="atlas-members">
           <summary>
-            Lista państw <span>{sortedMembers.length}</span>
+            <span className="atlas-members-icon" aria-hidden="true">
+              <Plus size={13} strokeWidth={2.8} className="atlas-icon-plus" />
+              <Minus size={13} strokeWidth={2.8} className="atlas-icon-minus" />
+            </span>
+            Lista państw <span className="atlas-members-count">{sortedMembers.length}</span>
           </summary>
           <div className="atlas-member-list">
             {sortedMembers.map((member) => {

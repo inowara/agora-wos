@@ -7060,25 +7060,33 @@ a.today-item:hover > svg {
   display: none;
 }
 
-.atlas-members summary::before {
-  content: '+';
-  display: grid;
-  place-items: center;
+.atlas-members-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
   width: 20px;
   height: 20px;
   border-radius: 50%;
   background: var(--forest);
   color: #fbf5e9;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1;
 }
 
-.atlas-members[open] summary::before {
-  content: '–';
+.atlas-members-icon svg {
+  display: block;
+  flex: 0 0 auto;
 }
 
-.atlas-members summary span {
+.atlas-members-icon .atlas-icon-minus,
+.atlas-members[open] .atlas-icon-plus {
+  display: none;
+}
+
+.atlas-members[open] .atlas-icon-minus {
+  display: block;
+}
+
+.atlas-members-count {
   padding: 2px 7px;
   border-radius: 999px;
   background: var(--paper);

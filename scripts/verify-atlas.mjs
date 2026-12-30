@@ -67,6 +67,24 @@ async function openMembers() {
   await page.waitForTimeout(150)
 }
 
+async function membersToggleInfo() {
+  return page.locator('.atlas-members-icon').evaluate((el) => {
+    const circle = el.getBoundingClientRect()
+    const visible = [...el.querySelectorAll('svg')].filter((svg) => getComputedStyle(svg).display !== 'none')
+    const icon = visible[0]?.getBoundingClientRect()
+    const plus = el.querySelector('.atlas-icon-plus')
+    const minus = el.querySelector('.atlas-icon-minus')
+    return {
+      icons: visible.length,
+      plusShown: plus ? getComputedStyle(plus).display !== 'none' : false,
+      minusShown: minus ? getComputedStyle(minus).display !== 'none' : false,
+      dx: icon ? Math.abs(icon.x + icon.width / 2 - (circle.x + circle.width / 2)) : 99,
+      dy: icon ? Math.abs(icon.y + icon.height / 2 - (circle.y + circle.height / 2)) : 99,
+      circle: `${Math.round(circle.width)}x${Math.round(circle.height)}`,
+    }
+  })
+}
+
 /* ---------------- A. Desktop: strona i nawigacja ---------------- */
 await page.goto(`${base}/atlas`, { waitUntil: 'networkidle' })
 await page.waitForSelector('.atlas-powiat')
@@ -119,7 +137,13 @@ await waitForPaths()
 const ueFills = await fillCounts('.atlas-country')
 check('UE: 27 państw na mapie', ueFills['#2d5f8b'] === 27, JSON.stringify(ueFills))
 check('UE: legenda 2 pozycje', (await page.locator('.atlas-legend .atlas-legend-row').count()) === 2)
-check('UE: lista państw ma 27 pozycji', (await page.locator('.atlas-members summary span').innerText()) === '27')
+check('UE: lista państw ma 27 pozycji', (await page.locator('.atlas-members-count').innerText()) === '27')
+const toggleClosed = await membersToggleInfo()
+check(
+  'atlas: zwinięta lista państw ma wycentrowany znak „+” w kółku',
+  toggleClosed.plusShown && !toggleClosed.minusShown && toggleClosed.icons === 1 && toggleClosed.dx < 0.6 && toggleClosed.dy < 0.6 && toggleClosed.circle === '20x20',
+  JSON.stringify(toggleClosed),
+)
 await clickByTitle('.atlas-country', 'Ukraina —', true)
 await page.waitForTimeout(200)
 let selected = (await page.locator('.atlas-selected').innerText()).replace(/\n/g, ' | ')
@@ -129,6 +153,12 @@ await page.waitForTimeout(200)
 selected = (await page.locator('.atlas-selected').innerText()).replace(/\n/g, ' | ')
 check('UE: Polska — członek od 1 maja 2004', selected.includes('Polska') && selected.includes('państwo członkowskie UE') && selected.includes('1 maja 2004'), selected)
 await openMembers()
+const toggleOpen = await membersToggleInfo()
+check(
+  'atlas: rozwinięta lista państw ma wycentrowany znak „−” w kółku',
+  toggleOpen.minusShown && !toggleOpen.plusShown && toggleOpen.icons === 1 && toggleOpen.dx < 0.6 && toggleOpen.dy < 0.6,
+  JSON.stringify(toggleOpen),
+)
 check('UE: rozwinięta lista ma 27 przycisków', (await page.locator('.atlas-member-chip').count()) === 27)
 await page.locator('.atlas-member-chip', { hasText: 'Chorwacja' }).click()
 await page.waitForTimeout(200)
@@ -141,7 +171,7 @@ await waitForPaths()
 const natoFills = await fillCounts('.atlas-country')
 // 31 państw widocznych na mapie Europy — Stany Zjednoczone są poza kadrem (32. członek jest na liście).
 check('NATO: 31 państw na mapie Europy (USA poza kadrem)', natoFills['#245447'] === 31, JSON.stringify(natoFills))
-check('NATO: lista państw ma 32 pozycje', (await page.locator('.atlas-members summary span').innerText()) === '32')
+check('NATO: lista państw ma 32 pozycje', (await page.locator('.atlas-members-count').innerText()) === '32')
 await openMembers()
 check('NATO: na liście jest 32 przycisków państw', (await page.locator('.atlas-member-chip').count()) === 32)
 await page.locator('.atlas-member-chip', { hasText: 'Stany Zjednoczone' }).click()
@@ -160,7 +190,7 @@ await selectTab('obwe')
 await waitForPaths()
 const osceFills = await fillCounts('.atlas-country')
 check('OBWE: 57 państw na mapie', osceFills['#96602b'] === 57, JSON.stringify(osceFills))
-check('OBWE: lista państw ma 57 pozycji', (await page.locator('.atlas-members summary span').innerText()) === '57')
+check('OBWE: lista państw ma 57 pozycji', (await page.locator('.atlas-members-count').innerText()) === '57')
 check('OBWE: liczba punktów Polski na mapie świata', (await page.locator('.atlas-poland-marker').count()) === 1)
 await shot('atlas-desktop-obwe')
 
@@ -168,7 +198,7 @@ await selectTab('onz')
 await waitForPaths()
 const unFills = await fillCounts('.atlas-country')
 check('ONZ: 193 państwa na mapie (w tym Australia z terytorium zależnym)', unFills['#2a6f97'] === 193, JSON.stringify(unFills))
-check('ONZ: lista państw ma 193 pozycje', (await page.locator('.atlas-members summary span').innerText()) === '193', await page.locator('.atlas-members summary span').innerText())
+check('ONZ: lista państw ma 193 pozycje', (await page.locator('.atlas-members-count').innerText()) === '193', await page.locator('.atlas-members-count').innerText())
 await openMembers()
 const unChips = await page.locator('.atlas-member-chip').allInnerTexts()
 check('ONZ: na liście jest Tuvalu i Macedonia Północna', unChips.some((t) => t.trim() === 'Tuvalu') && unChips.some((t) => t.trim() === 'Macedonia Północna'))
@@ -190,7 +220,7 @@ check(
   JSON.stringify(unscFills),
 )
 check('RB ONZ: legenda ma 4 pozycje', (await page.locator('.atlas-legend .atlas-legend-row').count()) === 4)
-check('RB ONZ: lista państw ma 15 pozycji', (await page.locator('.atlas-members summary span').innerText()) === '15')
+check('RB ONZ: lista państw ma 15 pozycji', (await page.locator('.atlas-members-count').innerText()) === '15')
 await clickByTitle('.atlas-country', 'Polska —', true)
 await page.waitForTimeout(200)
 selected = (await page.locator('.atlas-selected').innerText()).replace(/\n/g, ' | ')
