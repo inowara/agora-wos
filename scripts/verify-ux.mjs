@@ -119,6 +119,14 @@ function watch(page, label) {
   page.on('console', (message) => { if (message.type() === 'error') errors.push(label + ' console: ' + message.text()) })
   page.on('pageerror', (error) => errors.push(label + ' pageerror: ' + error.message))
 }
+async function waitForSpecialRoute(page, route) {
+  if (route === '/atlas') await page.waitForSelector('.atlas-powiat')
+  if (route.startsWith('/zadania')) {
+    if (route.includes('zadanie=')) await page.waitForSelector('.zadania-task-card')
+    else if (route.includes('dzial=')) await page.waitForSelector('.zadania-tcard')
+    else await page.waitForSelector('.zadania-page .zadania-decks .zadania-deck')
+  }
+}
 function dateKeyOffset(days) {
   const d = new Date()
   d.setDate(d.getDate() + days)
@@ -129,11 +137,11 @@ function dateKeyOffset(days) {
 const ctxA = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' })
 const page = await ctxA.newPage()
 watch(page, 'desktop')
-const contrastPages = ['/', '/dzialy', '/dzial/II', '/dzial/III', '/dzial/IX', '/lekcja/III-3', '/lekcja/II-1', '/lekcja/XI-1', '/fiszki', '/fiszki?tryb=przegladaj', '/atlas', '/egzamin']
+const contrastPages = ['/', '/dzialy', '/dzial/II', '/dzial/III', '/dzial/IX', '/lekcja/III-3', '/lekcja/II-1', '/lekcja/XI-1', '/fiszki', '/fiszki?tryb=przegladaj', '/atlas', '/zadania', '/zadania?dzial=prawo', '/zadania?dzial=prawo&zadanie=wos-2026-06-d-pr-f23-8', '/egzamin']
 const desktopContrast = []
 for (const route of contrastPages) {
   await page.goto(base + route, { waitUntil: 'networkidle' })
-  if (route === '/atlas') await page.waitForSelector('.atlas-powiat')
+  await waitForSpecialRoute(page, route)
   await page.waitForTimeout(350)
   const result = await page.evaluate(auditInPage)
   if (result.failCount > 0) desktopContrast.push({ route, failures: result.failures })
@@ -281,9 +289,9 @@ const mctx = await browser.newContext({ viewport: { width: 390, height: 844 }, i
 const mp = await mctx.newPage()
 watch(mp, 'mobile')
 const mobileContrast = []
-for (const route of ['/', '/dzialy', '/dzial/III', '/lekcja/III-3', '/lekcja/II-1', '/fiszki', '/fiszki?tryb=przegladaj', '/fiszki?tryb=nauka&lekcja=III-3', '/atlas', '/egzamin']) {
+for (const route of ['/', '/dzialy', '/dzial/III', '/lekcja/III-3', '/lekcja/II-1', '/fiszki', '/fiszki?tryb=przegladaj', '/fiszki?tryb=nauka&lekcja=III-3', '/atlas', '/zadania', '/zadania?dzial=prawo', '/zadania?dzial=prawo&zadanie=wos-2026-06-d-pr-f23-8', '/egzamin']) {
   await mp.goto(base + route, { waitUntil: 'networkidle' })
-  if (route === '/atlas') await mp.waitForSelector('.atlas-powiat')
+  await waitForSpecialRoute(mp, route)
   await mp.waitForTimeout(300)
   const result = await mp.evaluate(auditInPage)
   if (result.failCount > 0) mobileContrast.push({ route, failures: result.failures })
@@ -325,11 +333,14 @@ const mobileRoutes = [
   ['/fiszki?tryb=przegladaj', null],
   ['/fiszki?tryb=nauka&lekcja=III-3', null],
   ['/atlas', null],
+  ['/zadania', null],
+  ['/zadania?dzial=prawo', null],
+  ['/zadania?dzial=prawo&zadanie=wos-2026-06-d-pr-f23-8', null],
   ['/egzamin', null],
 ]
 for (const [route, action] of mobileRoutes) {
   await mp.goto(base + route, { waitUntil: 'networkidle' })
-  if (route === '/atlas') await mp.waitForSelector('.atlas-powiat')
+  await waitForSpecialRoute(mp, route)
   await mp.waitForTimeout(400)
   if (route.includes('tryb=nauka')) await mp.waitForSelector('.flashcard')
   if (action === 'open-index') {
@@ -375,13 +386,13 @@ await mctx.close()
 const rctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' })
 const rp = await rctx.newPage()
 watch(rp, 'sweep')
-const sweepRoutes = ['/', '/dzialy', '/dzial/II', '/dzial/XI', '/lekcja/III-3', '/lekcja/XI-1', '/fiszki', '/fiszki?tryb=przegladaj', '/fiszki?tryb=nauka&lekcja=III-3', '/atlas', '/egzamin']
+const sweepRoutes = ['/', '/dzialy', '/dzial/II', '/dzial/XI', '/lekcja/III-3', '/lekcja/XI-1', '/fiszki', '/fiszki?tryb=przegladaj', '/fiszki?tryb=nauka&lekcja=III-3', '/atlas', '/zadania', '/zadania?dzial=prawo', '/zadania?dzial=prawo&zadanie=wos-2026-06-d-pr-f23-8', '/egzamin']
 const overflowIssues = []
 for (const width of [320, 390, 768, 1024, 1280, 1440]) {
   await rp.setViewportSize({ width, height: 900 })
   for (const route of sweepRoutes) {
     await rp.goto(base + route, { waitUntil: 'networkidle' })
-    if (route === '/atlas') await rp.waitForSelector('.atlas-powiat')
+    await waitForSpecialRoute(rp, route)
     await rp.waitForTimeout(120)
     const overflow = await rp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
     if (overflow > 1) overflowIssues.push(width + 'px ' + route + ' +' + overflow + 'px')

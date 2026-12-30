@@ -14,7 +14,8 @@
     "verify:extra": "node scripts/verify-extra.mjs",
     "verify:motion": "node scripts/verify-motion.mjs",
     "verify:ux": "node scripts/verify-ux.mjs",
-    "verify:atlas": "node scripts/verify-atlas.mjs"
+    "verify:atlas": "node scripts/verify-atlas.mjs",
+    "verify:zadania": "node scripts/verify-zadania.mjs"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^6.0.2",

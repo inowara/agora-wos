@@ -1,0 +1,238 @@
+{
+ "source": "https://conamature.pl/wos/dzialy",
+ "taskSource": "Centralna Komisja Egzaminacyjna (cke.gov.pl) — arkusze maturalne z wiedzy o społeczeństwie",
+ "attribution": "Treści zadań pochodzą z arkuszy CKE. Układ działów, listy zadań oraz rozwiązania krok po kroku pochodzą z serwisu conamature.pl (stan: grudzień 2026).",
+ "generatedAt": "2026-12-30T14:14:37.774Z",
+ "total": 1493,
+ "typeTotals": {
+  "otwarte": 1173,
+  "zamkniete": 304,
+  "mieszane": 16
+ },
+ "sections": [
+  {
+   "slug": "dobro-wspolne",
+   "title": "Dobro wspólne",
+   "roman": "II",
+   "lead": "4 zadania z arkuszy maturalnych CKE z lat 2024-2026, od najnowszych.",
+   "count": 4,
+   "years": [
+    2024,
+    2026
+   ],
+   "typeCounts": {
+    "otwarte": 4,
+    "zamkniete": 0,
+    "mieszane": 0
+   }
+  },
+  {
+   "slug": "spolecznosci-i-wspolnoty",
+   "title": "Społeczności i wspólnoty",
+   "roman": "III",
+   "lead": "125 zadań z arkuszy maturalnych CKE z lat 2014-2026, od najnowszych.",
+   "count": 125,
+   "years": [
+    2014,
+    2026
+   ],
+   "typeCounts": {
+    "otwarte": 95,
+    "zamkniete": 28,
+    "mieszane": 2
+   }
+  },
+  {
+   "slug": "spoleczenstwa-i-socjalizacja",
+   "title": "Społeczeństwa i socjalizacja",
+   "roman": "IV",
+   "lead": "111 zadań z arkuszy maturalnych CKE z lat 2014-2026, od najnowszych.",
+   "count": 111,
+   "years": [
+    2014,
+    2026
+   ],
+   "typeCounts": {
+    "otwarte": 84,
+    "zamkniete": 26,
+    "mieszane": 1
+   }
+  },
+  {
+   "slug": "roznice-spoleczne",
+   "title": "Różnice społeczne",
+   "roman": "V",
+   "lead": "85 zadań z arkuszy maturalnych CKE z lat 2014-2026, od najnowszych.",
+   "count": 85,
+   "years": [
+    2014,
+    2026
+   ],
+   "typeCounts": {
+    "otwarte": 70,
+    "zamkniete": 15,
+    "mieszane": 0
+   }
+  },
+  {
+   "slug": "spoleczenstwo-obywatelskie",
+   "title": "Społeczeństwo obywatelskie",
+   "roman": "VI",
+   "lead": "57 zadań z arkuszy maturalnych CKE z lat 2015-2026, od najnowszych.",
+   "count": 57,
+   "years": [
+    2015,
+    2026
+   ],
+   "typeCounts": {
+    "otwarte": 48,
+    "zamkniete": 9,
+    "mieszane": 0
+   }
+  },
+  {
+   "slug": "migracje-i-demografia",
+   "title": "Migracje i demografia",
+   "roman": "VII",
+   "lead": "26 zadań z arkuszy maturalnych CKE z lat 2017-2026, od najnowszych.",
+   "count": 26,
+   "years": [
+    2017,
+    2026
+   ],
+   "typeCounts": {
+    "otwarte": 20,
+    "zamkniete": 6,
+    "mieszane": 0
+   }
+  },
+  {
+   "slug": "polityka-i-kultura-polityczna",
+   "title": "Polityka i kultura polityczna",
+   "roman": "VIII",
+   "lead": "131 zadań z arkuszy maturalnych CKE z lat 2014-2026, od najnowszych.",
+   "count": 131,
+   "years": [
+    2014,
+    2026
+   ],
+   "typeCounts": {
+    "otwarte": 83,
+    "zamkniete": 47,
+    "mieszane": 1
+   }
+  },
+  {
+   "slug": "komunikowanie-spoleczne",
+   "title": "Komunikowanie społeczne",
+   "roman": "IX",
+   "lead": "22 zadania z arkuszy maturalnych CKE z lat 2015-2026, od najnowszych.",
+   "count": 22,
+   "years": [
+    2015,
+    2026
+   ],
+   "typeCounts": {
+    "otwarte": 20,
+    "zamkniete": 2,
+    "mieszane": 0
+   }
+  },
+  {
+   "slug": "prawo",
+   "title": "Prawo",
+   "roman": "X",
+   "lead": "225 zadań z arkuszy maturalnych CKE z lat 2014-2026, od najnowszych.",
+   "count": 225,
+   "years": [
+    2014,
+    2026
+   ],
+   "typeCounts": {
+    "otwarte": 170,
+    "zamkniete": 49,
+    "mieszane": 6
+   }
+  },
+  {
+   "slug": "ustroj-iii-rp",
+   "title": "Ustrój III Rzeczypospolitej",
+   "roman": "XI",
+   "lead": "312 zadań z arkuszy maturalnych CKE z lat 2014-2026, od najnowszych.",
+   "count": 312,
+   "years": [
+    2014,
+    2026
+   ],
+   "typeCounts": {
+    "otwarte": 257,
+    "zamkniete": 52,
+    "mieszane": 3
+   }
+  },
+  {
+   "slug": "formy-ustroju-panstw",
+   "title": "Formy ustroju współczesnych państw",
+   "roman": "XII",
+   "lead": "140 zadań z arkuszy maturalnych CKE z lat 2014-2026, od najnowszych.",
+   "count": 140,
+   "years": [
+    2014,
+    2026
+   ],
+   "typeCounts": {
+    "otwarte": 108,
+    "zamkniete": 30,
+    "mieszane": 2
+   }
+  },
+  {
+   "slug": "wychodzenie-z-komunizmu",
+   "title": "Wychodzenie z komunizmu",
+   "roman": "XIII",
+   "lead": "24 zadania z arkuszy maturalnych CKE z lat 2015-2026, od najnowszych.",
+   "count": 24,
+   "years": [
+    2015,
+    2026
+   ],
+   "typeCounts": {
+    "otwarte": 19,
+    "zamkniete": 4,
+    "mieszane": 1
+   }
+  },
+  {
+   "slug": "polityka-zagraniczna-polski",
+   "title": "Polityka zagraniczna Polski",
+   "roman": "XIV",
+   "lead": "35 zadań z arkuszy maturalnych CKE z lat 2015-2026, od najnowszych.",
+   "count": 35,
+   "years": [
+    2015,
+    2026
+   ],
+   "typeCounts": {
+    "otwarte": 26,
+    "zamkniete": 9,
+    "mieszane": 0
+   }
+  },
+  {
+   "slug": "swiat-po-1989",
+   "title": "Świat po 1989 roku",
+   "roman": "XV",
+   "lead": "196 zadań z arkuszy maturalnych CKE z lat 2014-2026, od najnowszych.",
+   "count": 196,
+   "years": [
+    2014,
+    2026
+   ],
+   "typeCounts": {
+    "otwarte": 169,
+    "zamkniete": 27,
+    "mieszane": 0
+   }
+  }
+ ]
+}

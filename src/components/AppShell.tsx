@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import { Flame, GraduationCap, Home, Layers, Library, Map as MapIcon } from 'lucide-react'
+import { ClipboardList, Flame, GraduationCap, Home, Layers, Library, Map as MapIcon } from 'lucide-react'
 import { flashcards, allLessons, sections, totalLessons } from '../data'
 import { useProgress } from '../context/ProgressContext'
 import { LogoMark, ProgressRing } from './ui'
@@ -10,6 +10,7 @@ const navItems = [
   { to: '/dzialy', label: 'Działy', icon: Library, end: false },
   { to: '/fiszki', label: 'Fiszki', icon: Layers, end: false },
   { to: '/atlas', label: 'Atlas', icon: MapIcon, end: false },
+  { to: '/zadania', label: 'Zadania', icon: ClipboardList, end: false },
   { to: '/egzamin', label: 'O egzaminie', icon: GraduationCap, end: false },
 ]
 

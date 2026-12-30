@@ -11,6 +11,8 @@ import { ExamPage } from './pages/ExamPage'
 
 // Atlas (mapy + d3-geo) jest ładowany osobno, żeby nie powiększać głównego pakietu aplikacji.
 const AtlasPage = lazy(() => import('./pages/AtlasPage').then((module) => ({ default: module.AtlasPage })))
+// Zadania (baza 1493 zadań CKE) też mają własny pakiet — dane działów pobierają się dopiero po wejściu w dział.
+const ZadaniaPage = lazy(() => import('./pages/ZadaniaPage').then((module) => ({ default: module.ZadaniaPage })))
 
 // Router musi znać prefiks, pod którym strona jest hostowana (np. /agora-wos/ na GitHub Pages).
 const basename = import.meta.env.BASE_URL.replace(/\/+$/, '') || '/'
@@ -65,6 +67,22 @@ export default function App() {
                   }
                 >
                   <AtlasPage />
+                </Suspense>
+              </AppShell>
+            }
+          />
+          <Route
+            path="/zadania"
+            element={
+              <AppShell>
+                <Suspense
+                  fallback={
+                    <div className="page zadania-suspense" role="status">
+                      Ładowanie zadań…
+                    </div>
+                  }
+                >
+                  <ZadaniaPage />
                 </Suspense>
               </AppShell>
             }
