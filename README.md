@@ -91,13 +91,13 @@ npm run verify             # 45 sprawdzeń UI: pulpit, działy, lekcja, fiszki, 
 npm run verify:extra       # 46 sprawdzeń: wszystkie 128 lekcji, listy, sesja fiszek, eksport/reset
 npm run verify:motion      # 35 sprawdzeń animacji: wejścia, flip 3D, wylot karty, feedback, scroll reveal, przejścia lekcji/działów, reduced motion
 npm run verify:ux          # 40 sprawdzeń UX: kontrast WCAG AA (desktop + mobile, także /atlas), miara tekstu, stan aktywny lekcji, pytanie kontrolne, skip link, harmonogram powtórek, cele dotykowe 44 px, układ mobilny, overflow 320–1440 px
-npm run verify:atlas       # 71 sprawdzeń Atlasu: 7 map, klasy GUS, mniejszości, listy państw (UE/NATO/OBWE/ONZ/RB ONZ), instytucje, 8 zdjęć, wersja mobilna
+npm run verify:atlas       # 72 sprawdzenia Atlasu: 7 map, klasy GUS, mniejszości, listy państw (UE/NATO/OBWE/ONZ/RB ONZ), instytucje, 8 zdjęć, wersja mobilna
 node scripts/check-official.mjs   # porównanie 128 pól `official` z tekstem Dz.U. 2024 poz. 1019
 ```
 
 Wszystkie skrypty `verify*` domyślnie łączą się z `http://localhost:4173`; dla builda z prefiksem `/agora-wos/` ustaw `BASE_URL=http://localhost:4173/agora-wos` (albo zbuduj z `VITE_BASE=/`). Skrypty zapisują zrzuty i raporty JSON w `screenshots/`.
 
-Wynik ostatniego przebiegu (30 grudnia 2026): `check` — 24/24 testy (13 curriculum + 11 Atlas), `build` — OK, `verify` — 45/45, `verify:extra` — 46/46 (128 lekcji bez błędów renderowania, 0 błędów konsoli), `verify:motion` — 35/35, `verify:ux` — 40/40, `verify:atlas` — 71/71, `check-official` — 128/128 zgodnych. Przegląd UX z omówieniem dowodów, hipotez i ograniczeń: `docs/research/2026-12-29-ux-nauka/report.md`.
+Wynik ostatniego przebiegu (30 grudnia 2026): `check` — 24/24 testy (13 curriculum + 11 Atlas), `build` — OK, `verify` — 45/45, `verify:extra` — 46/46 (128 lekcji bez błędów renderowania, 0 błędów konsoli), `verify:motion` — 35/35, `verify:ux` — 40/40, `verify:atlas` — 72/72, `check-official` — 128/128 zgodnych. Przegląd UX z omówieniem dowodów, hipotez i ograniczeń: `docs/research/2026-12-29-ux-nauka/report.md`.
 
 ## Źródła treści
 

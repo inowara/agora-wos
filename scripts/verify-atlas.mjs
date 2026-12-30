@@ -131,6 +131,28 @@ await page.locator('.atlas-panel').scrollIntoViewIfNeeded()
 await page.waitForTimeout(300)
 await page.screenshot({ path: path.join(outDir, 'atlas-desktop-wyznania.png') })
 
+// Regresja: karta mapy wyznaniowej nie może być przyklejona (sticky), bo przy przewijaniu nachodziłaby
+// na sekcję „Gdzie szukać mniejszości wyznaniowych?” znajdującą się pod mapą.
+const religionCardPosition = await page.evaluate(() => getComputedStyle(document.querySelector('.atlas-map-card')).position)
+let religionOverlap = -Infinity
+for (const block of ['start', 'center', 'end']) {
+  await page.evaluate((align) => document.querySelector('.atlas-places').scrollIntoView({ block: align }), block)
+  await page.waitForTimeout(120)
+  const overlap = await page.evaluate(() => {
+    const map = document.querySelector('.atlas-map-card').getBoundingClientRect()
+    const places = document.querySelector('.atlas-places').getBoundingClientRect()
+    return Math.min(map.bottom, places.bottom) - Math.max(map.top, places.top)
+  })
+  religionOverlap = Math.max(religionOverlap, overlap)
+}
+check(
+  'wyznania: przy przewijaniu mapa nie nachodzi na sekcję „Gdzie szukać mniejszości wyznaniowych”',
+  religionCardPosition !== 'sticky' && religionOverlap <= 1,
+  `position=${religionCardPosition}, overlap=${Math.round(religionOverlap)}px`,
+)
+await page.locator('.atlas-panel').scrollIntoViewIfNeeded()
+await page.waitForTimeout(150)
+
 /* ---------------- C. Organizacje ---------------- */
 await selectTab('ue')
 await waitForPaths()

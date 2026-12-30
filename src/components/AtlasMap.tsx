@@ -614,7 +614,7 @@ export function ReligionMapView() {
 
   return (
     <>
-      <div className="atlas-map-card">
+      <div className="atlas-map-card atlas-map-card--religion">
         <div className="atlas-map-head atlas-map-head--religion">
           <div>
             <span className="atlas-map-kicker">Mapa Polski · 380 powiatów</span>

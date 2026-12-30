@@ -7555,7 +7555,9 @@ a.today-item:hover > svg {
 }
 
 @media (min-width: 1381px) {
-  .atlas-map-card {
+  /* W widoku „Wyznania w Polsce” pod mapą jest jeszcze sekcja „Gdzie szukać mniejszości…” —
+     przyklejona karta mapy nachodziłaby na nią przy przewijaniu, więc sticky działa tylko dla pozostałych map. */
+  .atlas-map-card:not(.atlas-map-card--religion) {
     position: sticky;
     top: 14px;
   }
