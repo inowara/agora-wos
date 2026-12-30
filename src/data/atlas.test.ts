@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import {
   ACCESSION_EVENTS,
+  AUX_GMINA_COUNT,
+  AUX_LANGUAGES,
+  AUX_LANGUAGE_ORDER,
+  AUX_POWIATY,
+  AUX_POWIAT_BY_CODE,
   CURRENT_LEADERS,
   INSTITUTION_CITIES,
+  MAP_ORDER,
   MINORITY_STYLES,
   MINORITY_THRESHOLD,
   ORG_MAPS,
@@ -10,6 +16,7 @@ import {
   POLISH_NAMES,
   RELIGION_CATHOLIC_CLASSES,
   RELIGION_MARKERS,
+  auxLanguageCounts,
   catholicClass,
   religionPowiats,
 } from './atlas'
@@ -156,5 +163,61 @@ describe('atlas — ludzie i instytucje', () => {
     for (const city of INSTITUTION_CITIES) {
       expect(city.institutions.some((item) => item.name.length > 2)).toBe(true)
     }
+  })
+})
+
+describe('atlas — języki pomocnicze (Urzędowy Rejestr Gmin)', () => {
+  it('ma 8 map z mapą języków pomocniczych', () => {
+    expect(MAP_ORDER).toHaveLength(8)
+    expect(MAP_ORDER).toContain('jezyki')
+    expect(MAP_ORDER.indexOf('jezyki')).toBe(1)
+  })
+
+  it('ma 33 gminy w 13 powiatach i tylko 4 języki', () => {
+    expect(AUX_POWIATY).toHaveLength(13)
+    expect(AUX_GMINA_COUNT).toBe(33)
+    expect([...AUX_LANGUAGE_ORDER].sort()).toEqual(['bialoruski', 'kaszubski', 'litewski', 'niemiecki'])
+    expect(auxLanguageCounts()).toEqual({
+      gminas: { bialoruski: 5, kaszubski: 5, litewski: 1, niemiecki: 22 },
+      powiats: { bialoruski: 2, kaszubski: 3, litewski: 1, niemiecki: 7 },
+    })
+  })
+
+  it('każdy powiat istnieje na mapie powiatów i ma jednolity język oraz poprawne daty wpisu', () => {
+    const seenGminas = new Set<string>()
+    for (const powiat of AUX_POWIATY) {
+      expect(powiatCodesInGeo.has(powiat.code), `kod ${powiat.code}`).toBe(true)
+      expect(AUX_POWIAT_BY_CODE.get(powiat.code)).toBe(powiat)
+      expect(powiat.gminas.length).toBeGreaterThanOrEqual(1)
+      const languages = new Set(powiat.gminas.map((gmina) => gmina.language))
+      expect(languages.size).toBe(1)
+      for (const gmina of powiat.gminas) {
+        expect(AUX_LANGUAGES[gmina.language]).toBeDefined()
+        const key = `${powiat.code}:${gmina.name}`
+        expect(seenGminas.has(key), `duplikat ${key}`).toBe(false)
+        seenGminas.add(key)
+        expect(gmina.since).toMatch(/^20\d\d-\d\d-\d\d$/)
+        expect(new Date(`${gmina.since}T00:00:00Z`).toString()).not.toBe('Invalid Date')
+        expect(gmina.since <= '2021-04-16').toBe(true)
+      }
+    }
+    expect(seenGminas.size).toBe(33)
+  })
+
+  it('przypisuje powiaty do właściwych województw i języków', () => {
+    const byLang = (key: string) =>
+      AUX_POWIATY.filter((powiat) => powiat.gminas[0].language === key)
+        .map((powiat) => powiat.name)
+        .sort((a, b) => a.localeCompare(b, 'pl'))
+    expect(byLang('niemiecki')).toEqual([
+      'kędzierzyńsko-kozielski', 'kluczborski', 'krapkowicki', 'oleski', 'opolski', 'prudnicki', 'strzelecki',
+    ])
+    expect(byLang('bialoruski')).toEqual(['bielski', 'hajnowski'])
+    expect(byLang('kaszubski')).toEqual(['bytowski', 'kartuski', 'wejherowski'])
+    expect(byLang('litewski')).toEqual(['sejneński'])
+    expect(AUX_POWIATY.filter((powiat) => powiat.voiv === 'Opolskie')).toHaveLength(7)
+    expect(AUX_POWIAT_BY_CODE.get('2005')?.gminas.map((gmina) => gmina.name)).toContain('Hajnówka (gmina miejska)')
+    expect(AUX_POWIAT_BY_CODE.get('2009')?.gminas.map((gmina) => gmina.name)).toEqual(['Puńsk'])
+    expect(AUX_POWIAT_BY_CODE.get('1609')?.gminas).toHaveLength(7)
   })
 })

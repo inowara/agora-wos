@@ -10,9 +10,9 @@ import marekBelkaPhoto from '../assets/atlas/people/marek-belka.jpg'
 import polishNames from './atlas-pl-names.json'
 import religionRaw from './religion-powiaty.json'
 
-export type AtlasMapId = 'wyznania' | 'ue' | 'nato' | 'obwe' | 'onz' | 'rb-onz' | 'instytucje'
+export type AtlasMapId = 'wyznania' | 'jezyki' | 'ue' | 'nato' | 'obwe' | 'onz' | 'rb-onz' | 'instytucje'
 
-export const MAP_ORDER: AtlasMapId[] = ['wyznania', 'ue', 'nato', 'obwe', 'onz', 'rb-onz', 'instytucje']
+export const MAP_ORDER: AtlasMapId[] = ['wyznania', 'jezyki', 'ue', 'nato', 'obwe', 'onz', 'rb-onz', 'instytucje']
 
 /* ------------------------------------------------------------------ */
 /*  Nazwy państw (świat-atlas → polskie nazwy)                        */
@@ -182,6 +182,205 @@ export const RELIGION_MARKERS: ReligionMarker[] = [
     text: 'Diecezja greckokatolicka ma siedzibę w Olsztynie; grekokatolicy mieszkają głównie na Warmii i Mazurach (przesiedlenia po 1947 r.).',
   },
 ]
+
+/* ------------------------------------------------------------------ */
+/*  Języki pomocnicze w gminach (Urzędowy Rejestr Gmin, MSWiA)        */
+/* ------------------------------------------------------------------ */
+
+export type AuxLanguageKey = 'bialoruski' | 'kaszubski' | 'litewski' | 'niemiecki'
+
+export interface AuxLanguageInfo {
+  key: AuxLanguageKey
+  /** np. „Język białoruski” */
+  name: string
+  /** np. „białoruski” */
+  adjective: string
+  color: string
+  note: string
+}
+
+export const AUX_LANGUAGES: Record<AuxLanguageKey, AuxLanguageInfo> = {
+  niemiecki: {
+    key: 'niemiecki',
+    name: 'Język niemiecki',
+    adjective: 'niemiecki',
+    color: '#2d5f8b',
+    note: 'mniejszość niemiecka — 7 powiatów woj. opolskiego',
+  },
+  bialoruski: {
+    key: 'bialoruski',
+    name: 'Język białoruski',
+    adjective: 'białoruski',
+    color: '#6a4c93',
+    note: 'mniejszość białoruska — powiaty hajnowski i bielski (woj. podlaskie)',
+  },
+  kaszubski: {
+    key: 'kaszubski',
+    name: 'Język kaszubski',
+    adjective: 'kaszubski',
+    color: '#2f7f7a',
+    note: 'język regionalny — powiaty kartuski, wejherowski i bytowski (woj. pomorskie)',
+  },
+  litewski: {
+    key: 'litewski',
+    name: 'Język litewski',
+    adjective: 'litewski',
+    color: '#b0527a',
+    note: 'mniejszość litewska — gmina Puńsk w powiecie sejneńskim (woj. podlaskie)',
+  },
+}
+
+export const AUX_LANGUAGE_ORDER: AuxLanguageKey[] = ['niemiecki', 'bialoruski', 'kaszubski', 'litewski']
+
+export interface AuxGmina {
+  name: string
+  language: AuxLanguageKey
+  /** data wpisu gminy do Urzędowego Rejestru Gmin (ISO) */
+  since: string
+}
+
+export interface AuxPowiat {
+  /** kod TERYT powiatu (zgodny z granicami powiatów w Atlasie) */
+  code: string
+  name: string
+  voiv: string
+  gminas: AuxGmina[]
+}
+
+// 33 gminy w 13 powiatach — Urzędowy Rejestr Gmin, w których jest używany język pomocniczy (MSWiA).
+// Daty wpisu do rejestru przeliczone z arkusza gov.pl (stan na 16.04.2021); liczba gmin bez zmian na 22.05.2025 (CKE).
+export const AUX_POWIATY: AuxPowiat[] = [
+  {
+    code: '2005',
+    name: 'hajnowski',
+    voiv: 'Podlaskie',
+    gminas: [
+      { name: 'Hajnówka (gmina miejska)', language: 'bialoruski', since: '2007-12-03' },
+      { name: 'Narewka', language: 'bialoruski', since: '2009-06-16' },
+      { name: 'Czyże', language: 'bialoruski', since: '2010-02-08' },
+      { name: 'Hajnówka (gmina wiejska)', language: 'bialoruski', since: '2010-05-28' },
+    ],
+  },
+  {
+    code: '2003',
+    name: 'bielski',
+    voiv: 'Podlaskie',
+    gminas: [{ name: 'Orla', language: 'bialoruski', since: '2009-05-07' }],
+  },
+  {
+    code: '2009',
+    name: 'sejneński',
+    voiv: 'Podlaskie',
+    gminas: [{ name: 'Puńsk', language: 'litewski', since: '2006-05-25' }],
+  },
+  {
+    code: '2205',
+    name: 'kartuski',
+    voiv: 'Pomorskie',
+    gminas: [
+      { name: 'Sierakowice', language: 'kaszubski', since: '2007-10-23' },
+      { name: 'Żukowo', language: 'kaszubski', since: '2013-07-17' },
+    ],
+  },
+  {
+    code: '2215',
+    name: 'wejherowski',
+    voiv: 'Pomorskie',
+    gminas: [
+      { name: 'Linia', language: 'kaszubski', since: '2012-04-23' },
+      { name: 'Luzino', language: 'kaszubski', since: '2014-02-21' },
+    ],
+  },
+  {
+    code: '2201',
+    name: 'bytowski',
+    voiv: 'Pomorskie',
+    gminas: [{ name: 'Parchowo', language: 'kaszubski', since: '2006-08-16' }],
+  },
+  {
+    code: '1609',
+    name: 'opolski',
+    voiv: 'Opolskie',
+    gminas: [
+      { name: 'Chrząstowice', language: 'niemiecki', since: '2006-01-25' },
+      { name: 'Prószków', language: 'niemiecki', since: '2006-07-11' },
+      { name: 'Tarnów Opolski', language: 'niemiecki', since: '2007-02-15' },
+      { name: 'Turawa', language: 'niemiecki', since: '2008-09-12' },
+      { name: 'Dobrzeń Wielki', language: 'niemiecki', since: '2009-04-22' },
+      { name: 'Murów', language: 'niemiecki', since: '2009-04-22' },
+      { name: 'Komprachcice', language: 'niemiecki', since: '2009-06-04' },
+    ],
+  },
+  {
+    code: '1611',
+    name: 'strzelecki',
+    voiv: 'Opolskie',
+    gminas: [
+      { name: 'Izbicko', language: 'niemiecki', since: '2006-03-06' },
+      { name: 'Leśnica', language: 'niemiecki', since: '2006-05-17' },
+      { name: 'Jemielnica', language: 'niemiecki', since: '2006-08-28' },
+      { name: 'Ujazd', language: 'niemiecki', since: '2006-08-28' },
+      { name: 'Kolonowskie', language: 'niemiecki', since: '2006-09-22' },
+    ],
+  },
+  {
+    code: '1605',
+    name: 'krapkowicki',
+    voiv: 'Opolskie',
+    gminas: [
+      { name: 'Walce', language: 'niemiecki', since: '2006-03-04' },
+      { name: 'Strzeleczki', language: 'niemiecki', since: '2006-05-17' },
+    ],
+  },
+  {
+    code: '1603',
+    name: 'kędzierzyńsko-kozielski',
+    voiv: 'Opolskie',
+    gminas: [
+      { name: 'Reńska Wieś', language: 'niemiecki', since: '2006-10-26' },
+      { name: 'Bierawa', language: 'niemiecki', since: '2007-04-23' },
+    ],
+  },
+  {
+    code: '1610',
+    name: 'prudnicki',
+    voiv: 'Opolskie',
+    gminas: [
+      { name: 'Biała', language: 'niemiecki', since: '2006-03-06' },
+      { name: 'Głogówek', language: 'niemiecki', since: '2009-04-22' },
+    ],
+  },
+  {
+    code: '1608',
+    name: 'oleski',
+    voiv: 'Opolskie',
+    gminas: [
+      { name: 'Radłów', language: 'niemiecki', since: '2006-01-25' },
+      { name: 'Zębowice', language: 'niemiecki', since: '2007-10-23' },
+      { name: 'Dobrodzień', language: 'niemiecki', since: '2009-05-13' },
+    ],
+  },
+  {
+    code: '1604',
+    name: 'kluczborski',
+    voiv: 'Opolskie',
+    gminas: [{ name: 'Lasowice Wielkie', language: 'niemiecki', since: '2006-10-18' }],
+  },
+]
+
+export const AUX_POWIAT_BY_CODE = new Map(AUX_POWIATY.map((powiat) => [powiat.code, powiat]))
+
+export const AUX_GMINA_COUNT = AUX_POWIATY.reduce((sum, powiat) => sum + powiat.gminas.length, 0)
+
+export function auxLanguageCounts(): { gminas: Record<AuxLanguageKey, number>; powiats: Record<AuxLanguageKey, number> } {
+  const gminas: Record<AuxLanguageKey, number> = { bialoruski: 0, kaszubski: 0, litewski: 0, niemiecki: 0 }
+  const powiats: Record<AuxLanguageKey, number> = { bialoruski: 0, kaszubski: 0, litewski: 0, niemiecki: 0 }
+  for (const powiat of AUX_POWIATY) {
+    for (const gmina of powiat.gminas) gminas[gmina.language] += 1
+    powiats[powiat.gminas[0].language] += 1
+  }
+  return { gminas, powiats }
+}
 
 /* ------------------------------------------------------------------ */
 /*  Organizacje międzynarodowe                                        */
@@ -849,5 +1048,6 @@ export const ATLAS_SOURCES = [
   'GUS, „Wyznania religijne w Polsce 2022–2024” (Warszawa 2025) — mapa 4.4',
   'Granice powiatów: Geoportal.gov.pl / PRG (dane z sierpnia 2025 r., uproszczone)',
   'Granice państw: Natural Earth (world-atlas)',
+  'MSWiA — Urzędowy Rejestr Gmin, w których jest używany język pomocniczy (stan na 16.04.2021; liczba gmin bez zmian na 22.05.2025 — CKE)',
   'Komisja Europejska, NATO, OBWE, ONZ — strony instytucji (stan: grudzień 2026 r.)',
 ]

@@ -1,5 +1,5 @@
 import { useState, type KeyboardEvent } from 'react'
-import { Church, Flag, Globe, Handshake, Landmark, Map as MapIcon, MapPin, Scale, Shield, Users, Check, ExternalLink } from 'lucide-react'
+import { Church, Flag, Globe, Handshake, Landmark, Languages, Map as MapIcon, MapPin, Scale, Shield, Users, Check, ExternalLink } from 'lucide-react'
 import { AtlasMapView } from '../components/AtlasMap'
 import { useDocumentTitle } from '../components/ui'
 import {
@@ -15,6 +15,7 @@ import {
 
 const TAB_META: Record<AtlasMapId, { label: string; short: string; icon: typeof MapIcon; group: 'Polska' | 'Organizacje' | 'Instytucje' }> = {
   wyznania: { label: 'Wyznania w Polsce', short: 'Wyznania', icon: Church, group: 'Polska' },
+  jezyki: { label: 'Języki pomocnicze', short: 'Języki', icon: Languages, group: 'Polska' },
   ue: { label: 'Unia Europejska', short: 'UE', icon: Flag, group: 'Organizacje' },
   nato: { label: 'NATO', short: 'NATO', icon: Shield, group: 'Organizacje' },
   obwe: { label: 'OBWE', short: 'OBWE', icon: Handshake, group: 'Organizacje' },
@@ -126,11 +127,11 @@ export function AtlasPage() {
             Świat i Polska <em>na jednej stronie.</em>
           </h1>
           <p>
-            Interaktywne mapy do powtórki przed maturą: wyznania w Polsce, państwa należące do najważniejszych organizacji międzynarodowych, siedziby instytucji oraz sylwetki ludzi, którzy rządzili Polską wczoraj i rządzą dziś.
+            Interaktywne mapy do powtórki przed maturą: wyznania i języki pomocnicze w Polsce, państwa należące do najważniejszych organizacji międzynarodowych, siedziby instytucji oraz sylwetki ludzi, którzy rządzili Polską wczoraj i rządzą dziś.
           </p>
           <div className="exam-hero-tags">
             <span>
-              <MapIcon size={14} aria-hidden="true" /> 7 map interaktywnych
+              <MapIcon size={14} aria-hidden="true" /> 8 map interaktywnych
             </span>
             <span>
               <Users size={14} aria-hidden="true" /> 8 sylwetek polityków

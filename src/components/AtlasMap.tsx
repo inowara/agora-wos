@@ -7,6 +7,11 @@ import { Check, Info, MapPin, Minus, Plus } from 'lucide-react'
 import worldTopoUrl from 'world-atlas/countries-50m.json?url'
 import powiatyUrl from '../assets/atlas/powiaty-polska.json?url'
 import {
+  AUX_GMINA_COUNT,
+  AUX_LANGUAGES,
+  AUX_LANGUAGE_ORDER,
+  AUX_POWIATY,
+  AUX_POWIAT_BY_CODE,
   INSTITUTION_CITIES,
   MINORITY_STYLES,
   MINORITY_THRESHOLD,
@@ -16,10 +21,12 @@ import {
   RELIGION_CATHOLIC_CLASSES,
   RELIGION_MARKERS,
   RELIGION_NEUTRAL,
+  auxLanguageCounts,
   catholicClass,
   polishCountryName,
   religionNational,
   religionPowiats,
+  type AtlasMapId,
   type InstitutionCity,
   type OrgMap,
   type ReligionPowiat,
@@ -957,11 +964,253 @@ function InstitutionsMapView() {
 }
 
 /* ------------------------------------------------------------------ */
+/*  Mapa języków pomocniczych w Polsce                                */
+/* ------------------------------------------------------------------ */
+
+const AUX_COUNTS = auxLanguageCounts()
+
+function gminyWord(count: number): string {
+  if (count === 1) return 'gmina'
+  const mod10 = count % 10
+  const mod100 = count % 100
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'gminy'
+  return 'gmin'
+}
+
+function powiatyWord(count: number): string {
+  if (count === 1) return 'powiat'
+  const mod10 = count % 10
+  const mod100 = count % 100
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'powiaty'
+  return 'powiatów'
+}
+
+function formatDatePl(iso: string): string {
+  const [year, month, day] = iso.split('-').map(Number)
+  return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString('pl-PL', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
+}
+
+export function LanguagesMapView() {
+  const { data: collection, error } = useGeoData<PowiatCollection>(powiatyUrl)
+  const [selectedCode, setSelectedCode] = useState<string | null>(null)
+  const [tip, setTip] = useState<TooltipState | null>(null)
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const scrollRef = useCenteredScroll(Boolean(collection))
+  const powiatByCode = useMemo(() => new Map(religionPowiats.map((powiat) => [powiat.code, powiat])), [])
+  const geometry = useMemo(() => (collection ? buildPolandPaths(collection) : null), [collection])
+
+  const paths = useMemo(() => {
+    if (!geometry) return null
+    return geometry.paths.map((item) => {
+      const info = AUX_POWIAT_BY_CODE.get(item.code) ?? null
+      const powiat = powiatByCode.get(item.code)
+      const selected = selectedCode === item.code
+      const language = info ? AUX_LANGUAGES[info.gminas[0].language] : null
+      const fill = language ? language.color : RELIGION_NEUTRAL
+      const titleName = info ? `powiat ${info.name}` : powiat ? formatPowiatName(powiat.name) : 'powiat'
+      const voiv = info?.voiv ?? powiat?.voiv ?? ''
+      return (
+        <path
+          key={item.code}
+          d={item.d}
+          className={`atlas-country atlas-powiat ${selected ? 'is-selected' : ''}`}
+          fill={fill}
+          stroke={selected ? '#173f35' : undefined}
+          strokeWidth={selected ? 1.8 : undefined}
+          onClick={() => setSelectedCode(item.code)}
+          onMouseMove={(event) => {
+            if (!canHover()) return
+            const rect = wrapRef.current?.getBoundingClientRect()
+            if (!rect) return
+            const lines =
+              info && language
+                ? [`Język ${language.adjective} — ${info.gminas.length} ${gminyWord(info.gminas.length)}`, info.gminas.map((gmina) => gmina.name).join(', ')]
+                : ['Brak języka pomocniczego']
+            setTip({ x: event.clientX - rect.left, y: event.clientY - rect.top, title: `${titleName} · ${voiv}`, lines })
+          }}
+          onMouseLeave={() => setTip(null)}
+        >
+          <title>{`${titleName} (${voiv}) — ${info && language ? `język ${language.adjective}, ${info.gminas.length} ${gminyWord(info.gminas.length)}` : 'brak języka pomocniczego'}`}</title>
+        </path>
+      )
+    })
+  }, [geometry, powiatByCode, selectedCode])
+
+  if (error) return <ErrorCard />
+  if (!collection || !geometry) return <LoadingCard message="Ładowanie mapy języków pomocniczych…" />
+
+  const selectedInfo = selectedCode ? (AUX_POWIAT_BY_CODE.get(selectedCode) ?? null) : null
+  const selectedPowiat = selectedCode ? (powiatByCode.get(selectedCode) ?? null) : null
+  const selectedLanguage = selectedInfo ? AUX_LANGUAGES[selectedInfo.gminas[0].language] : null
+  const selectedName = selectedInfo ? `powiat ${selectedInfo.name}` : selectedPowiat ? formatPowiatName(selectedPowiat.name) : ''
+  const selectedVoiv = selectedInfo?.voiv ?? selectedPowiat?.voiv ?? ''
+
+  return (
+    <>
+      <div className="atlas-map-card">
+        <div className="atlas-map-head">
+          <div>
+            <span className="atlas-map-kicker">
+              Mapa Polski · {AUX_GMINA_COUNT} gminy w {AUX_POWIATY.length} powiatach
+            </span>
+            <h3>Języki pomocnicze</h3>
+          </div>
+          <span className="atlas-map-hint">
+            <MapPin size={13} aria-hidden="true" /> Kliknij powiat na mapie
+          </span>
+        </div>
+        <div className="atlas-map-scroll" ref={scrollRef}>
+          <div className="atlas-map-wrap atlas-map-wrap--poland" ref={wrapRef}>
+            <svg
+              viewBox={`0 0 ${RELIGION_SIZE.width} ${RELIGION_SIZE.height}`}
+              role="img"
+              aria-label="Mapa Polski: powiaty, w których w co najmniej jednej gminie wprowadzono język pomocniczy (białoruski, kaszubski, litewski lub niemiecki)."
+            >
+              <g className="atlas-countries">{paths}</g>
+            </svg>
+            <MapTooltip tip={tip} wrapRef={wrapRef} />
+          </div>
+        </div>
+        <p className="atlas-map-note">
+          Kolor = język pomocniczy wprowadzony w co najmniej jednej gminie powiatu ({AUX_GMINA_COUNT} gminy w {AUX_POWIATY.length} powiatach). Kliknij powiat, aby zobaczyć listę gmin i daty wpisu do rejestru.
+        </p>
+      </div>
+
+      <aside className="atlas-info" aria-label="Informacje o mapie języków pomocniczych">
+        <span className="eyebrow">Mapa językowa Polski</span>
+        <h2>Języki pomocnicze w Polsce</h2>
+        <div className="atlas-stat">
+          <strong>{AUX_GMINA_COUNT} gminy</strong>
+          <span>w {AUX_POWIATY.length} powiatach — tylko 4 języki: białoruski, kaszubski, litewski i niemiecki</span>
+        </div>
+        <p className="atlas-description">
+          Język pomocniczy to język mniejszości narodowej, etnicznej lub język regionalny, który może być używany obok języka polskiego w kontaktach z organami gminy. Gmina może go wprowadzić, gdy co najmniej 20% jej mieszkańców należy do mniejszości lub posługuje się językiem regionalnym, i po wpisaniu do Urzędowego Rejestru Gmin.
+        </p>
+
+        <div className="atlas-legend" aria-label="Legenda mapy">
+          {AUX_LANGUAGE_ORDER.map((key) => {
+            const language = AUX_LANGUAGES[key]
+            const gminas = AUX_COUNTS.gminas[key]
+            const powiats = AUX_COUNTS.powiats[key]
+            return (
+              <div className="atlas-legend-row" key={key}>
+                <span className="atlas-swatch" style={{ background: language.color }} aria-hidden="true" />
+                <div>
+                  <strong>{language.name}</strong>
+                  <span>
+                    {gminas} {gminyWord(gminas)} · {powiats} {powiatyWord(powiats)} — {language.note}
+                  </span>
+                </div>
+              </div>
+            )
+          })}
+          <div className="atlas-legend-row" key="neutral">
+            <span className="atlas-swatch" style={{ background: RELIGION_NEUTRAL }} aria-hidden="true" />
+            <div>
+              <strong>Pozostałe powiaty</strong>
+              <span>brak języka pomocniczego w gminach</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="atlas-selected" aria-live="polite">
+          {selectedInfo && selectedLanguage ? (
+            <>
+              <span className="atlas-selected-kicker">Wybrany powiat</span>
+              <strong>{selectedName}</strong>
+              <span className="atlas-selected-status">{selectedVoiv}</span>
+              <span className="atlas-lang-pill">
+                <span className="atlas-chip-dot" style={{ background: selectedLanguage.color }} aria-hidden="true" />
+                Język {selectedLanguage.adjective} · {selectedInfo.gminas.length} {gminyWord(selectedInfo.gminas.length)}
+              </span>
+              <div className="atlas-gminy">
+                {selectedInfo.gminas.map((gmina) => (
+                  <div className="atlas-gmina" key={gmina.name}>
+                    <strong>{gmina.name}</strong>
+                    <span>od {formatDatePl(gmina.since)}</span>
+                  </div>
+                ))}
+              </div>
+            </>
+          ) : selectedPowiat ? (
+            <>
+              <span className="atlas-selected-kicker">Wybrany powiat</span>
+              <strong>{selectedName}</strong>
+              <span className="atlas-selected-status">{selectedVoiv}</span>
+              <p>Brak języka pomocniczego — żadna gmina w tym powiecie nie jest wpisana do Urzędowego Rejestru Gmin.</p>
+            </>
+          ) : (
+            <p className="atlas-selected-empty">Kliknij powiat na mapie lub wybierz z listy poniżej, aby zobaczyć gminy z językiem pomocniczym i daty wpisu do rejestru.</p>
+          )}
+        </div>
+
+        <ul className="atlas-facts">
+          <li>
+            <Check size={15} aria-hidden="true" />
+            <span>Warunek: co najmniej 20% mieszkańców gminy musi należeć do mniejszości narodowej lub etnicznej albo posługiwać się językiem regionalnym (kaszubskim).</span>
+          </li>
+          <li>
+            <Check size={15} aria-hidden="true" />
+            <span>Gminę wpisuje się do Urzędowego Rejestru Gmin prowadzonego przez MSWiA; od tej chwili język pomocniczy może być używany np. w urzędzie gminy, a na wniosek mieszkańców — także w dodatkowych nazwach miejscowości.</span>
+          </li>
+          <li>
+            <Check size={15} aria-hidden="true" />
+            <span>Najwięcej gmin ma język niemiecki — 22 gminy w 7 powiatach woj. opolskiego (mniejszość niemiecka).</span>
+          </li>
+          <li>
+            <Check size={15} aria-hidden="true" />
+            <span>Białoruski: 5 gmin w powiatach hajnowskim i bielskim; kaszubski: 5 gmin w powiatach kartuskim, wejherowskim i bytowskim; litewski: tylko gmina Puńsk w powiecie sejneńskim.</span>
+          </li>
+        </ul>
+
+        <details className="atlas-members">
+          <summary>
+            <span className="atlas-members-icon" aria-hidden="true">
+              <Plus size={13} strokeWidth={2.8} className="atlas-icon-plus" />
+              <Minus size={13} strokeWidth={2.8} className="atlas-icon-minus" />
+            </span>
+            Lista powiatów <span className="atlas-members-count">{AUX_POWIATY.length}</span>
+          </summary>
+          <div className="atlas-member-list">
+            {AUX_POWIATY.map((powiat) => {
+              const language = AUX_LANGUAGES[powiat.gminas[0].language]
+              const active = selectedCode === powiat.code
+              return (
+                <button
+                  key={powiat.code}
+                  type="button"
+                  className={`atlas-member-chip ${active ? 'is-active' : ''}`}
+                  aria-pressed={active}
+                  onClick={() => setSelectedCode(powiat.code)}
+                >
+                  <span className="atlas-chip-dot" style={{ background: language.color }} aria-hidden="true" />
+                  powiat {powiat.name}
+                </button>
+              )
+            })}
+          </div>
+        </details>
+
+        <p className="atlas-source">
+          Źródło: MSWiA — Urzędowy Rejestr Gmin, w których jest używany język pomocniczy (stan na 16 kwietnia 2021 r.; liczba gmin bez zmian na 22 maja 2025 r. — dane CKE). Podstawa: ustawa z 6 stycznia 2005 r. o mniejszościach narodowych i etnicznych oraz o języku regionalnym.
+        </p>
+      </aside>
+    </>
+  )
+}
+
+/* ------------------------------------------------------------------ */
 /*  Eksport widoku aktywnej mapy                                      */
 /* ------------------------------------------------------------------ */
 
-export function AtlasMapView({ active }: { active: 'wyznania' | 'ue' | 'nato' | 'obwe' | 'onz' | 'rb-onz' | 'instytucje' }) {
+export function AtlasMapView({ active }: { active: AtlasMapId }) {
   if (active === 'wyznania') return <ReligionMapView />
+  if (active === 'jezyki') return <LanguagesMapView />
   if (active === 'instytucje') return <InstitutionsMapView />
   return <OrgMapView org={ORG_MAPS[active]} />
 }

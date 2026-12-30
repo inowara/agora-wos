@@ -5,7 +5,7 @@ Aplikacja webowa do nauki do matury rozszerzonej z wiedzy o społeczeństwie. Ca
 - **15 działów** (I–XV),
 - **128 lekcji** — każda lekcja to jedno wymaganie szczegółowe z Dziennika Ustaw, z pełną treścią podręcznikową, pytaniem kontrolnym i pojęciami,
 - **255 fiszek** z pojęć, z podziałem na działy i lekcje,
-- **Atlas** — 7 interaktywnych map (wyznania w Polsce, UE, NATO, OBWE, ONZ, Rada Bezpieczeństwa ONZ, siedziby instytucji) oraz zdjęcia i sylwetki obecnych i historycznych władz RP,
+- **Atlas** — 8 interaktywnych map (wyznania w Polsce, języki pomocnicze, UE, NATO, OBWE, ONZ, Rada Bezpieczeństwa ONZ, siedziby instytucji) oraz zdjęcia i sylwetki obecnych i historycznych władz RP,
 - **Zadania** — 1 493 zadania z arkuszy CKE (poziom rozszerzony, lata 2014–2026) w 14 działach, z materiałami źródłowymi, rozwiązaniami krok po kroku, wyszukiwarką, filtrami i postępem,
 - postęp zapisywany wyłącznie w `localStorage` przeglądarki (bez konta i serwera).
 
@@ -23,6 +23,7 @@ Aplikacja webowa do nauki do matury rozszerzonej z wiedzy o społeczeństwie. Ca
   - przeglądanie: wyszukiwanie po pojęciu, definicji, lekcji i numerze wymagania, filtr działu i statusu, ręczne oznaczanie „umiem / do powtórki”.
 - **Atlas** (zakładka `/atlas`):
   - **Wyznania w Polsce** — interaktywna mapa 380 powiatów na danych GUS NSP 2021: tryb „Katolicyzm” (odsetek katolików obrządku łacińskiego wśród osób odpowiadających na pytanie o wyznanie, 6 klas zgodnych z mapą 4.4 publikacji GUS) i tryb „Mniejszości” (34 powiaty, w których największa mniejszość wyznaniowa ma ≥1% mieszkańców, z podziałem na prawosławie, protestantyzm, grekokatolicyzm, mariawityzm, polskokatolicyzm i Świadków Jehowy) oraz 5 punktów na mapie (Bohoniki i Kruszyniany, Grabarka, Wisła, Płock, Olsztyn). Kliknięcie powiatu pokazuje dokładne dane: odsetek katolików, odsetek odpowiadających i trzy największe mniejszości.
+  - **Języki pomocnicze** — mapa 380 powiatów z **13 powiatami (33 gminy)**, w których wprowadzono język pomocniczy: niemiecki (22 gminy w 7 powiatach woj. opolskiego), białoruski (5 gmin — powiaty hajnowski i bielski), kaszubski (5 gmin — powiaty kartuski, wejherowski i bytowski), litewski (1 gmina — Puńsk, powiat sejneński). Kliknięcie powiatu pokazuje gminy z datami wpisu do Urzędowego Rejestru Gmin (MSWiA); legenda z liczbami, lista 13 powiatów, źródło i podstawa prawna (ustawa z 6 stycznia 2005 r., warunek 20% mieszkańców gminy).
   - **Organizacje** — mapy Europy (UE — 27 państw, NATO — 32 państwa) i świata (OBWE — 57 państw, ONZ — 193 państwa, Rada Bezpieczeństwa ONZ — 5 stałych + 10 niestałych w 2026 r., z podziałem na kadencje). Klikalne są wszystkie państwa (także spoza organizacji), z listą państw, legendą, faktami i ciekawostkami (np. Polska w UE od 1 maja 2004 r., w NATO od 12 marca 1999 r.). Stan: grudzień 2026 r.
   - **Instytucje** — 10 miast na mapie Europy + Nowy Jork poza mapą: Bruksela (Komisja Europejska, Rada UE, Rada Europejska, Parlament Europejski, kwatera NATO), Strasburg, Luksemburg, Frankfurt, Haga (MTS, MTK, Europol, Eurojust, OPCW), Mons (SHAPE), Genewa, Wiedeń, Paryż, Rzym, Nowy Jork.
   - **Ludzie władzy** — zdjęcia i sylwetki (funkcja, data, konstytucyjna rola, zdjęcie z autorem i licencją): Prezydenta RP Karola Nawrockiego, premiera Donalda Tuska, marszałka Sejmu Włodzimierza Czarzastego i marszałka Senatu Małgorzaty Kidawy-Błońskiej oraz osób rządzących przy wejściu Polski do NATO (12 marca 1999: Aleksander Kwaśniewski, Jerzy Buzek) i UE (1 maja 2004: Aleksander Kwaśniewski, Leszek Miller, Marek Belka).
@@ -102,14 +103,14 @@ npm run verify             # 45 sprawdzeń UI: pulpit, działy, lekcja, fiszki, 
 npm run verify:extra       # 46 sprawdzeń: wszystkie 128 lekcji, listy, sesja fiszek, eksport/reset
 npm run verify:motion      # 35 sprawdzeń animacji: wejścia, flip 3D, wylot karty, feedback, scroll reveal, przejścia lekcji/działów, reduced motion
 npm run verify:ux          # 43 sprawdzenia UX: kontrast WCAG AA (desktop + mobile, także /atlas i /zadania), miara tekstu, stan aktywny lekcji, pytanie kontrolne, skip link, harmonogram powtórek, cele dotykowe 44 px, układ mobilny, overflow 320–1440 px
-npm run verify:atlas       # 72 sprawdzenia Atlasu: 7 map, klasy GUS, mniejszości, listy państw (UE/NATO/OBWE/ONZ/RB ONZ), instytucje, 8 zdjęć, wersja mobilna
+npm run verify:atlas       # 81 sprawdzeń Atlasu: 8 map, klasy GUS, mniejszości, języki pomocnicze (33 gminy w 13 powiatach), listy państw (UE/NATO/OBWE/ONZ/RB ONZ), instytucje, 8 zdjęć, wersja mobilna
 npm run verify:zadania     # 64 sprawdzenia bazy zadań: przegląd 14 kart, dział (hero, pierścień, filtry, wyszukiwarka, siatka 30 kart, Pokaż więcej), zadanie (rozwiązanie, MathML, tabela, obrazek, brak zapisu odpowiedzi, postęp „zrobione”), mobile 390/320
 node scripts/check-official.mjs   # porównanie 128 pól `official` z tekstem Dz.U. 2024 poz. 1019
 ```
 
 Wszystkie skrypty `verify*` domyślnie łączą się z `http://localhost:4173`; dla builda z prefiksem `/agora-wos/` ustaw `BASE_URL=http://localhost:4173/agora-wos` (albo zbuduj z `VITE_BASE=/`). Skrypty zapisują zrzuty i raporty JSON w `screenshots/`.
 
-Wynik ostatniego przebiegu (30 grudnia 2026): `check` — 31/31 testów (13 curriculum + 11 Atlas + 7 Zadania), `build` — OK (148 tras), `verify` — 45/45, `verify:extra` — 46/46 (128 lekcji bez błędów renderowania, 0 błędów konsoli), `verify:motion` — 35/35, `verify:ux` — 43/43, `verify:atlas` — 72/72, `verify:zadania` — 64/64, `check-official` — 128/128 zgodnych. Przegląd UX z omówieniem dowodów, hipotez i ograniczeń: `docs/research/2026-12-29-ux-nauka/report.md`.
+Wynik ostatniego przebiegu (30 grudnia 2026): `check` — 35/35 testów (13 curriculum + 15 Atlas + 7 Zadania), `build` — OK (148 tras), `verify` — 45/45, `verify:extra` — 46/46 (128 lekcji bez błędów renderowania, 0 błędów konsoli), `verify:motion` — 35/35, `verify:ux` — 43/43, `verify:atlas` — 81/81, `verify:zadania` — 64/64, `check-official` — 128/128 zgodnych. Przegląd UX z omówieniem dowodów, hipotez i ograniczeń: `docs/research/2026-12-29-ux-nauka/report.md`.
 
 ## Źródła treści
 
@@ -122,6 +123,7 @@ Wynik ostatniego przebiegu (30 grudnia 2026): `check` — 31/31 testów (13 curr
 - **GUS, Narodowy Spis Powszechny Ludności i Mieszkań 2021** — plik „Przynależność wyznaniowa – dane NSP 2021 dla kraju i jednostek podziału terytorialnego” (TABL.1 i TABL.6; dane ostateczne, stan na 31 marca 2021 r.) oraz publikacja **„Wyznania religijne w Polsce 2022–2024”** (GUS, Warszawa 2025; mapa 4.4 — klasy odsetka katolików). <https://stat.gov.pl/spisy-powszechne/nsp-2021/nsp-2021-wyniki-ostateczne/tablice-z-ostatecznymi-danymi-w-zakresie-przynaleznosci-narodowo-etnicznej-jezyka-uzywanego-w-domu-oraz-przynaleznosci-do-wyznania-religijnego,10,1.html>
 - **Granice powiatów**: Geoportal.gov.pl / Państwowy Rejestr Granic (dane z sierpnia 2025 r., uproszczenie Visvalingam 5%; zbiór `waszkiewiczja/GeoJSON-Polska-Wojewodztwa-Powiaty-Gminy`, domena publiczna), dodatkowo uproszczone do 6% na potrzeby atlasu.
 - **Granice państw**: Natural Earth / `world-atlas` (`countries-50m.json`); polskie nazwy państw na podstawie `world-countries` z korektami.
+- **Języki pomocnicze**: MSWiA — Urzędowy Rejestr Gmin, w których jest używany język pomocniczy (arkusz gov.pl, stan na 16 kwietnia 2021 r.; bez zmian na 22 maja 2025 r. wg tabeli CKE), ustawa z 6 stycznia 2005 r. o mniejszościach narodowych i etnicznych oraz o języku regionalnym.
 - **Członkostwo i instytucje** (stan: grudzień 2026 r.): Komisja Europejska, NATO, OBWE (przewodnictwo Szwajcarii w 2026 r., Norwegii w 2027 r.), ONZ (skład Rady Bezpieczeństwa w 2026 r. i wybory czerwca 2026 r. na kadencję 2027–2028), Sejm RP, Senat RP, Kancelaria Prezesa Rady Ministrów, Kancelaria Prezydenta RP.
 - **Zdjęcia**: Wikimedia Commons — autor i licencja pod każdym zdjęciem (domena publiczna, CC BY 4.0, CC BY 3.0 PL, CC BY-SA 2.0, licencja Parlamentu Europejskiego). Pliki w `src/assets/atlas/people/` wraz z odnośnikami do stron plików w `src/data/atlas.ts`.
 

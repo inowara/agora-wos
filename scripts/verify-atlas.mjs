@@ -94,14 +94,17 @@ await check('atlas: nagłówek strony', (await page.locator('.atlas-hero h1').in
 const sideLinks = await page.locator('.side-nav .side-link').allInnerTexts()
 await check('atlas: 6 pozycji w menu bocznym', sideLinks.length === 6 && sideLinks.map((t) => t.trim()).join('|') === 'Pulpit|Działy|Fiszki|Atlas|Zadania|O egzaminie', JSON.stringify(sideLinks))
 await check('atlas: link Atlas aktywny', (await page.locator('.side-nav .side-link.is-active').innerText()).trim() === 'Atlas')
-await check('atlas: 7 zakładek map', (await page.locator('.atlas-tab').count()) === 7)
+await check('atlas: 8 zakładek map', (await page.locator('.atlas-tab').count()) === 8)
 await check('atlas: aktywna zakładka Wyznania w Polsce', (await page.locator('.atlas-tab[aria-selected="true"]').innerText()).includes('Wyznania w Polsce'))
 
 // klawiatura na zakładkach
 await page.locator('#atlas-tab-wyznania').focus()
 await page.keyboard.press('ArrowRight')
 await page.waitForTimeout(250)
-await check('atlas: strzałka w prawo przełącza na UE', (await page.locator('.atlas-tab[aria-selected="true"]').innerText()).includes('Unia Europejska'))
+await check('atlas: strzałka w prawo przełącza na Języki pomocnicze', (await page.locator('.atlas-tab[aria-selected="true"]').innerText()).includes('Języki pomocnicze'))
+await page.keyboard.press('ArrowRight')
+await page.waitForTimeout(250)
+await check('atlas: kolejna strzałka w prawo przełącza na UE', (await page.locator('.atlas-tab[aria-selected="true"]').innerText()).includes('Unia Europejska'))
 await page.keyboard.press('Home')
 await page.waitForTimeout(250)
 await check('atlas: Home wraca na Wyznania', (await page.locator('.atlas-tab[aria-selected="true"]').innerText()).includes('Wyznania w Polsce'))
@@ -150,6 +153,52 @@ check(
   religionCardPosition !== 'sticky' && religionOverlap <= 1,
   `position=${religionCardPosition}, overlap=${Math.round(religionOverlap)}px`,
 )
+await page.locator('.atlas-panel').scrollIntoViewIfNeeded()
+await page.waitForTimeout(150)
+
+/* ---------------- B2. Języki pomocnicze ---------------- */
+await selectTab('jezyki')
+await page.waitForSelector('.atlas-powiat')
+await page.waitForTimeout(600)
+const langFills = await fillCounts('.atlas-powiat')
+check(
+  'języki: 380 powiatów, 13 z językiem pomocniczym (niemiecki 7, białoruski 2, kaszubski 3, litewski 1)',
+  (await page.locator('.atlas-powiat').count()) === 380 && langFills['#e9e1d2'] === 367 && langFills['#2d5f8b'] === 7 && langFills['#6a4c93'] === 2 && langFills['#2f7f7a'] === 3 && langFills['#b0527a'] === 1,
+  JSON.stringify(langFills),
+)
+check('języki: legenda ma 4 języki + tło', (await page.locator('.atlas-legend .atlas-legend-row').count()) === 5)
+const langLegend = (await page.locator('.atlas-legend').innerText()).replace(/\s+/g, ' ')
+check(
+  'języki: legenda podaje liczby gmin i powiatów',
+  langLegend.includes('Język niemiecki') && langLegend.includes('22 gminy · 7 powiatów') && langLegend.includes('Język białoruski') && langLegend.includes('5 gmin · 2 powiaty') && langLegend.includes('Język kaszubski') && langLegend.includes('5 gmin · 3 powiaty') && langLegend.includes('Język litewski') && langLegend.includes('1 gmina · 1 powiat'),
+  langLegend.slice(0, 260),
+)
+check('języki: karta mapy i statystyka w panelu', (await page.locator('.atlas-map-card').innerText()).includes('Języki pomocnicze') && (await page.locator('.atlas-stat').innerText()).includes('33 gminy'))
+await clickByTitle('.atlas-powiat', 'powiat hajnowski')
+await page.waitForTimeout(250)
+let langSelected = (await page.locator('.atlas-selected').innerText()).replace(/\s+/g, ' ')
+check(
+  'języki: powiat hajnowski — białoruski, 4 gminy i daty wpisu',
+  langSelected.includes('powiat hajnowski') && langSelected.includes('Podlaskie') && langSelected.includes('Język białoruski') && langSelected.includes('4 gminy') && langSelected.includes('Hajnówka (gmina miejska)') && langSelected.includes('Czyże') && langSelected.includes('Narewka') && langSelected.includes('3 grudnia 2007') && langSelected.includes('28 maja 2010'),
+  langSelected.slice(0, 260),
+)
+await page.screenshot({ path: path.join(outDir, 'atlas-desktop-jezyki.png') })
+await openMembers()
+check('języki: lista powiatów ma 13 pozycji', (await page.locator('.atlas-members-count').innerText()) === '13' && (await page.locator('.atlas-member-chip').count()) === 13)
+await page.locator('.atlas-member-chip', { hasText: 'sejneński' }).click()
+await page.waitForTimeout(250)
+langSelected = (await page.locator('.atlas-selected').innerText()).replace(/\s+/g, ' ')
+check('języki: wybór z listy — powiat sejneński, Puńsk, litewski', langSelected.includes('powiat sejneński') && langSelected.includes('Puńsk') && langSelected.includes('Język litewski') && langSelected.includes('25 maja 2006'), langSelected.slice(0, 220))
+await page.locator('.atlas-members summary').click()
+await page.waitForTimeout(150)
+const nonAuxClicked = await page.evaluate(() => {
+  const el = [...document.querySelectorAll('.atlas-powiat')].find((node) => (node.querySelector('title')?.textContent ?? '').includes('brak języka pomocniczego'))
+  el?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+  return Boolean(el)
+})
+await page.waitForTimeout(250)
+langSelected = (await page.locator('.atlas-selected').innerText()).replace(/\s+/g, ' ')
+check('języki: powiat bez języka pomocniczego pokazuje komunikat', nonAuxClicked && langSelected.includes('Brak języka pomocniczego'), langSelected.slice(0, 160))
 await page.locator('.atlas-panel').scrollIntoViewIfNeeded()
 await page.waitForTimeout(150)
 
@@ -341,7 +390,7 @@ const mobileNav = await mp.locator('.mobile-nav .mobile-link').allInnerTexts()
 mcheck('mobile: 6 pozycji dolnej nawigacji', mobileNav.map((t) => t.trim()).join('|') === 'Pulpit|Działy|Fiszki|Atlas|Zadania|Egzamin', mobileNav.join('|'))
 mcheck('mobile: Atlas aktywny w dolnej nawigacji', (await mp.locator('.mobile-nav .mobile-link.is-active').innerText()).trim() === 'Atlas')
 const tabTexts = await mp.locator('.atlas-tab').allInnerTexts()
-mcheck('mobile: skrócone etykiety zakładek', tabTexts.map((t) => t.trim()).join('|') === 'Wyznania|UE|NATO|OBWE|ONZ|RB ONZ|Instytucje', tabTexts.join('|'))
+mcheck('mobile: skrócone etykiety zakładek', tabTexts.map((t) => t.trim()).join('|') === 'Wyznania|Języki|UE|NATO|OBWE|ONZ|RB ONZ|Instytucje', tabTexts.join('|'))
 const polandScroll = await mp.locator('.atlas-map-wrap--poland').evaluate((el) => ({ scroll: el.parentElement.scrollWidth, client: el.parentElement.clientWidth }))
 mcheck('mobile: mapa Polski mieści się bez przewijania w poziomie', polandScroll.scroll <= polandScroll.client + 1, JSON.stringify(polandScroll))
 const tabHeights = await mp.locator('.atlas-tab').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().height)))
