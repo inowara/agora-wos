@@ -129,10 +129,11 @@ function dateKeyOffset(days) {
 const ctxA = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' })
 const page = await ctxA.newPage()
 watch(page, 'desktop')
-const contrastPages = ['/', '/dzialy', '/dzial/II', '/dzial/III', '/dzial/IX', '/lekcja/III-3', '/lekcja/II-1', '/lekcja/XI-1', '/fiszki', '/fiszki?tryb=przegladaj', '/egzamin']
+const contrastPages = ['/', '/dzialy', '/dzial/II', '/dzial/III', '/dzial/IX', '/lekcja/III-3', '/lekcja/II-1', '/lekcja/XI-1', '/fiszki', '/fiszki?tryb=przegladaj', '/atlas', '/egzamin']
 const desktopContrast = []
 for (const route of contrastPages) {
   await page.goto(base + route, { waitUntil: 'networkidle' })
+  if (route === '/atlas') await page.waitForSelector('.atlas-powiat')
   await page.waitForTimeout(350)
   const result = await page.evaluate(auditInPage)
   if (result.failCount > 0) desktopContrast.push({ route, failures: result.failures })
@@ -280,8 +281,9 @@ const mctx = await browser.newContext({ viewport: { width: 390, height: 844 }, i
 const mp = await mctx.newPage()
 watch(mp, 'mobile')
 const mobileContrast = []
-for (const route of ['/', '/dzialy', '/dzial/III', '/lekcja/III-3', '/lekcja/II-1', '/fiszki', '/fiszki?tryb=przegladaj', '/fiszki?tryb=nauka&lekcja=III-3', '/egzamin']) {
+for (const route of ['/', '/dzialy', '/dzial/III', '/lekcja/III-3', '/lekcja/II-1', '/fiszki', '/fiszki?tryb=przegladaj', '/fiszki?tryb=nauka&lekcja=III-3', '/atlas', '/egzamin']) {
   await mp.goto(base + route, { waitUntil: 'networkidle' })
+  if (route === '/atlas') await mp.waitForSelector('.atlas-powiat')
   await mp.waitForTimeout(300)
   const result = await mp.evaluate(auditInPage)
   if (result.failCount > 0) mobileContrast.push({ route, failures: result.failures })
@@ -322,10 +324,12 @@ const mobileRoutes = [
   ['/fiszki', null],
   ['/fiszki?tryb=przegladaj', null],
   ['/fiszki?tryb=nauka&lekcja=III-3', null],
+  ['/atlas', null],
   ['/egzamin', null],
 ]
 for (const [route, action] of mobileRoutes) {
   await mp.goto(base + route, { waitUntil: 'networkidle' })
+  if (route === '/atlas') await mp.waitForSelector('.atlas-powiat')
   await mp.waitForTimeout(400)
   if (route.includes('tryb=nauka')) await mp.waitForSelector('.flashcard')
   if (action === 'open-index') {
@@ -371,12 +375,13 @@ await mctx.close()
 const rctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' })
 const rp = await rctx.newPage()
 watch(rp, 'sweep')
-const sweepRoutes = ['/', '/dzialy', '/dzial/II', '/dzial/XI', '/lekcja/III-3', '/lekcja/XI-1', '/fiszki', '/fiszki?tryb=przegladaj', '/fiszki?tryb=nauka&lekcja=III-3', '/egzamin']
+const sweepRoutes = ['/', '/dzialy', '/dzial/II', '/dzial/XI', '/lekcja/III-3', '/lekcja/XI-1', '/fiszki', '/fiszki?tryb=przegladaj', '/fiszki?tryb=nauka&lekcja=III-3', '/atlas', '/egzamin']
 const overflowIssues = []
 for (const width of [320, 390, 768, 1024, 1280, 1440]) {
   await rp.setViewportSize({ width, height: 900 })
   for (const route of sweepRoutes) {
     await rp.goto(base + route, { waitUntil: 'networkidle' })
+    if (route === '/atlas') await rp.waitForSelector('.atlas-powiat')
     await rp.waitForTimeout(120)
     const overflow = await rp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
     if (overflow > 1) overflowIssues.push(width + 'px ' + route + ' +' + overflow + 'px')

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { ProgressProvider } from './context/ProgressContext'
 import { AppShell } from './components/AppShell'
@@ -7,6 +8,9 @@ import { SectionPage } from './pages/SectionPage'
 import { LessonPage } from './pages/LessonPage'
 import { FlashcardsPage } from './pages/FlashcardsPage'
 import { ExamPage } from './pages/ExamPage'
+
+// Atlas (mapy + d3-geo) jest ładowany osobno, żeby nie powiększać głównego pakietu aplikacji.
+const AtlasPage = lazy(() => import('./pages/AtlasPage').then((module) => ({ default: module.AtlasPage })))
 
 // Router musi znać prefiks, pod którym strona jest hostowana (np. /agora-wos/ na GitHub Pages).
 const basename = import.meta.env.BASE_URL.replace(/\/+$/, '') || '/'
@@ -46,6 +50,22 @@ export default function App() {
             element={
               <AppShell>
                 <FlashcardsPage />
+              </AppShell>
+            }
+          />
+          <Route
+            path="/atlas"
+            element={
+              <AppShell>
+                <Suspense
+                  fallback={
+                    <div className="page atlas-suspense" role="status">
+                      Ładowanie atlasu…
+                    </div>
+                  }
+                >
+                  <AtlasPage />
+                </Suspense>
               </AppShell>
             }
           />

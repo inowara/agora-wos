@@ -18,7 +18,7 @@ if (!fs.existsSync(index)) {
 const html = fs.readFileSync(index, 'utf8')
 
 // Trasy statyczne (bez parametrów) — zgodne z <Routes> w src/App.tsx.
-const routes = ['dzialy', 'fiszki', 'egzamin']
+const routes = ['dzialy', 'fiszki', 'atlas', 'egzamin']
 
 // Działy: id z metadanych sekcji (np. id: 'III').
 const metaSrc = fs.readFileSync(path.join(root, 'src/data/sections-meta.ts'), 'utf8')

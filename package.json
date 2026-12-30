@@ -13,19 +13,26 @@
     "verify": "node scripts/verify.mjs",
     "verify:extra": "node scripts/verify-extra.mjs",
     "verify:motion": "node scripts/verify-motion.mjs",
-    "verify:ux": "node scripts/verify-ux.mjs"
+    "verify:ux": "node scripts/verify-ux.mjs",
+    "verify:atlas": "node scripts/verify-atlas.mjs"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^6.0.2",
     "@fontsource-variable/plus-jakarta-sans": "^6.0.1",
+    "d3-geo": "^3.1.2",
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.8"
+    "react-router-dom": "^7.18.8",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
   },
   "devDependencies": {
+    "@types/d3-geo": "^3.1.1",
+    "@types/geojson": "^7946.0.16",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@types/topojson-client": "^3.1.5",
     "@vitejs/plugin-react": "^6.4.0",
     "playwright": "^1.66.1",
     "typescript": "^5.9.2",
